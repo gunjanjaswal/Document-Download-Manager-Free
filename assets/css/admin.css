@@ -86,11 +86,6 @@
     background: #b32d2e;
 }
 
-/* Export button */
-#export-csv {
-    margin-top: 10px;
-}
-
 /* Records table */
 .wp-list-table .column-id {
     width: 50px;

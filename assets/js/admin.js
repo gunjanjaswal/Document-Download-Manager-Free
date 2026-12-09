@@ -109,6 +109,9 @@
                 )
             );
             
+            // Downloads count (a new document has none yet)
+            newRow.append($('<td></td>').text('0'));
+            
             // Actions field
             newRow.append(
                 $('<td></td>').append(
@@ -126,79 +129,6 @@
         // Remove file row
         $(document).on('click', '.remove-file', function() {
             $(this).closest('tr').remove();
-        });
-        
-        // Export CSV functionality
-        $('#export-csv').on('click', function(e) {
-            e.preventDefault();
-            
-            var $button = $(this);
-            var originalText = $button.text();
-            
-            $button.text('Exporting...');
-            
-            // Get all table data
-            var tableData = [];
-            var headers = [];
-            
-            // Get headers
-            $('.wp-list-table thead th').each(function() {
-                var header = $(this).text().trim();
-                if (header !== 'Actions') {
-                    headers.push(header);
-                }
-            });
-            
-            tableData.push(headers);
-            
-            // Get row data
-            $('.wp-list-table tbody tr').each(function() {
-                var rowData = [];
-                $(this).find('td').each(function(index) {
-                    // Skip the Actions column
-                    if (index < headers.length) {
-                        rowData.push($(this).text().trim());
-                    }
-                });
-                tableData.push(rowData);
-            });
-            
-            // Convert to CSV
-            var csvContent = '';
-            tableData.forEach(function(row) {
-                csvContent += row.map(function(cell) {
-                    // Escape quotes and wrap in quotes if contains comma
-                    if (cell.includes(',') || cell.includes('"')) {
-                        return '"' + cell.replace(/"/g, '""') + '"';
-                    }
-                    return cell;
-                }).join(',') + '\r\n';
-            });
-            
-            // Create download link
-            var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            var url = URL.createObjectURL(blob);
-            var link = document.createElement('a');
-            link.setAttribute('href', url);
-            link.setAttribute('download', 'document_downloads_' + new Date().toISOString().slice(0, 10) + '.csv');
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            
-            // Reset button text and show success message
-            $button.text(originalText);
-            
-            // Add success message
-            if ($('.ddmanager-export-success, .docdownman-export-success').length === 0) {
-                $('<div class="notice notice-success is-dismissible ddmanager-export-success"><p>CSV file exported successfully!</p></div>').insertBefore('.ddmanager-export-container, .docdownman-export-container');
-                
-                setTimeout(function() {
-                    $('.ddmanager-export-success, .docdownman-export-success').fadeOut(function() {
-                        $(this).remove();
-                    });
-                }, 3000);
-            }
         });
         
         // URL input change - detect file type

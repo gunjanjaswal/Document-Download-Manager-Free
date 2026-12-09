@@ -115,9 +115,8 @@ class Document_Download_Manager_Public {
         $output .= '<label for="docdownman-email-' . esc_attr($form_id) . '">' . esc_html__('Email', 'document-download-manager') . '</label>';
         $output .= '<input type="email" name="email" id="docdownman-email-' . esc_attr($form_id) . '" required>';
         $output .= '</div>';
+        // Only the document ID goes to the browser. The title and URL are looked up on the server.
         $output .= '<input type="hidden" name="file_id" value="' . esc_attr($file_id) . '">';
-        $output .= '<input type="hidden" name="file_title" value="' . esc_attr($file_data['title']) . '">';
-        $output .= '<input type="hidden" name="file_url" value="' . esc_url($file_data['url']) . '">';
 
         // Honeypot: a hidden field that only automated bots tend to fill in.
         $output .= '<div class="docdownman-hp" aria-hidden="true" style="position:absolute !important;left:-9999px !important;top:auto;width:1px;height:1px;overflow:hidden;">';
@@ -168,7 +167,7 @@ class Document_Download_Manager_Public {
         }
         
         // Check required fields
-        $required_fields = array('name', 'email', 'file_id', 'file_title', 'file_url');
+        $required_fields = array('name', 'email', 'file_id');
         foreach ($required_fields as $field) {
             if (!isset($_POST[$field]) || empty($_POST[$field])) {
                 wp_send_json_error(esc_html__('Missing required field: ', 'document-download-manager') . esc_html($field));
@@ -180,14 +179,21 @@ class Document_Download_Manager_Public {
         $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
         $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
         $file_id = isset($_POST['file_id']) ? sanitize_text_field(wp_unslash($_POST['file_id'])) : '';
-        $file_title = isset($_POST['file_title']) ? sanitize_text_field(wp_unslash($_POST['file_title'])) : '';
-        $file_url = isset($_POST['file_url']) ? esc_url_raw(wp_unslash($_POST['file_url'])) : '';
         
         // Validate email
         if (!is_email($email)) {
             wp_send_json_error(esc_html__('Invalid email address.', 'document-download-manager'));
             wp_die();
         }
+        
+        // Look the document up on the server. Never trust a title or URL sent by the browser.
+        $file_data = self::find_document($file_id);
+        if (!$file_data) {
+            wp_send_json_error(esc_html__('Document not found.', 'document-download-manager'));
+            wp_die();
+        }
+        $file_title = sanitize_text_field($file_data['title']);
+        $file_url = esc_url_raw($file_data['url']);
         
         // Validate URL
         if (empty($file_url) || !filter_var($file_url, FILTER_VALIDATE_URL)) {
@@ -228,10 +234,11 @@ class Document_Download_Manager_Public {
                 array(
                     'name' => $name,
                     'email' => $email,
+                    'file_id' => $file_id,
                     'file_name' => $file_title,
                     'file_url' => $file_url
                 ),
-                array('%s', '%s', '%s', '%s')
+                array('%s', '%s', '%s', '%s', '%s')
             );
             
             // Cache this download attempt to prevent duplicates
@@ -241,6 +248,8 @@ class Document_Download_Manager_Public {
             if ($result) {
                 // Clear the cache to ensure the admin page shows the latest data
                 wp_cache_delete('docdownman_all_records', 'document-download-manager');
+                
+                $this->send_new_download_alert($name, $email, $file_title);
             }
         } else {
             // We've already processed this download recently
@@ -257,6 +266,66 @@ class Document_Download_Manager_Public {
         ));
         
         wp_die();
+    }
+    
+    /**
+     * Find a saved document by its ID.
+     *
+     * @param string $file_id Document ID from the shortcode.
+     * @return array|null The saved document, or null if there is none.
+     */
+    public static function find_document($file_id) {
+        $document_files = get_option('docdownman_document_files', array());
+        if (!is_array($document_files) || '' === $file_id) {
+            return null;
+        }
+        foreach ($document_files as $file) {
+            if (isset($file['id'], $file['title'], $file['url']) && $file['id'] === $file_id) {
+                return $file;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Email the site owner about a new download, if an address is set.
+     * A mail failure is ignored so the visitor still gets the file.
+     *
+     * @param string $name       Visitor name.
+     * @param string $email      Visitor email.
+     * @param string $file_title Document title.
+     * @return bool Whether the email was sent.
+     */
+    private function send_new_download_alert($name, $email, $file_title) {
+        $to = get_option('docdownman_notify_email', '');
+        if (empty($to) || !is_email($to)) {
+            return false;
+        }
+        
+        $site_name = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        /* translators: 1: site name, 2: document title */
+        $subject = sprintf(__('[%1$s] New download: %2$s', 'document-download-manager'), $site_name, $file_title);
+        $lines = array(
+            __('Someone just downloaded a document from your site.', 'document-download-manager'),
+            '',
+            /* translators: %s: visitor name */
+            sprintf(__('Name: %s', 'document-download-manager'), $name),
+            /* translators: %s: visitor email */
+            sprintf(__('Email: %s', 'document-download-manager'), $email),
+            /* translators: %s: document title */
+            sprintf(__('Document: %s', 'document-download-manager'), $file_title),
+            /* translators: %s: date and time */
+            sprintf(__('Time: %s', 'document-download-manager'), current_time('mysql')),
+            '',
+            /* translators: %s: link to the Download Records screen */
+            sprintf(__('All download records: %s', 'document-download-manager'), admin_url('admin.php?page=document-download-records')),
+        );
+        
+        try {
+            return (bool) wp_mail($to, $subject, implode("\n", $lines));
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
     
     /**

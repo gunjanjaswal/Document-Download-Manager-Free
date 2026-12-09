@@ -15,6 +15,8 @@ delete_option('docdownman_document_files');
 
 // Delete any other plugin options
 delete_option('docdownman_email_api_key');
+delete_option('docdownman_notify_email');
+delete_option('docdownman_db_version');
 
 // Clear any cached data
 wp_cache_delete('docdownman_all_records', 'document-download-manager');

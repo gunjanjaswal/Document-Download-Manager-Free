@@ -97,6 +97,32 @@ class Document_Download_Manager_Admin {
     }
     
     /**
+     * Download records per document ID, from one grouped query.
+     * Records without a file_id are not counted.
+     *
+     * @return array file_id => count
+     */
+    private function get_download_counts() {
+        global $wpdb;
+        
+        $table_name = $wpdb->prefix . 'docdownman_downloads';
+        if (!$this->table_exists($table_name)) {
+            return array();
+        }
+        
+        $table_name_esc = esc_sql($table_name);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix; no user input.
+        $rows = $wpdb->get_results("SELECT file_id, COUNT(*) AS total FROM {$table_name_esc} WHERE file_id <> '' GROUP BY file_id", ARRAY_A);
+        
+        $counts = array();
+        foreach ((array) $rows as $row) {
+            $counts[$row['file_id']] = (int) $row['total'];
+        }
+        
+        return $counts;
+    }
+    
+    /**
      * Initialize the class
      */
     public function __construct() {
@@ -217,6 +243,12 @@ class Document_Download_Manager_Admin {
         register_setting('docdownman_email_marketing_settings', 'docdownman_email_api_key', array($this, 'sanitize_text_field'));
         register_setting('docdownman_email_marketing_settings', 'docdownman_email_list_id', array($this, 'sanitize_text_field'));
         register_setting('docdownman_email_marketing_settings', 'docdownman_email_enabled', array($this, 'sanitize_checkbox'));
+        
+        // Download alert setting (shown on the main plugin page)
+        register_setting('docdownman_notification_settings', 'docdownman_notify_email', array(
+            'sanitize_callback' => 'sanitize_email',
+            'default' => '',
+        ));
     }
     
     /**
@@ -230,7 +262,7 @@ class Document_Download_Manager_Admin {
      * Sanitize checkbox
      */
     public function sanitize_checkbox($input) {
-        return isset($input) ? '1' : '0';
+        return !empty($input) ? '1' : '0';
     }
     
     /**
@@ -537,6 +569,8 @@ class Document_Download_Manager_Admin {
                 add_settings_error('docdownman_settings', 'settings_updated', 'Document files saved successfully.', 'updated');
             }
         }
+        
+        $download_counts = $this->get_download_counts();
         ?>
         <div class="wrap">
             <h1>Document Download Manager</h1>
@@ -562,6 +596,8 @@ class Document_Download_Manager_Admin {
             // Show both old and new settings errors for backward compatibility
             settings_errors('docdownman_settings'); 
             settings_errors('docdownman_settings'); 
+            // "Settings saved." message after the alert form posts to options.php
+            settings_errors('general');
             ?>
             
             <div class="notice notice-info is-dismissible">
@@ -573,7 +609,7 @@ class Document_Download_Manager_Admin {
                 <?php wp_nonce_field('docdownman_settings-options'); ?>
                 <table class="form-table">
                     <tr>
-                        <th colspan="5">
+                        <th colspan="6">
                             <h2>Document Files</h2>
                             <p>Add Excel or PDF files that users can download after providing their information.</p>
                         </th>
@@ -583,6 +619,7 @@ class Document_Download_Manager_Admin {
                         <th>File URL</th>
                         <th>File Type</th>
                         <th>Shortcode</th>
+                        <th><?php echo esc_html__('Downloads', 'document-download-manager'); ?></th>
                         <th>Actions</th>
                     </tr>
                     <?php if (!empty($document_files)) : ?>
@@ -608,6 +645,9 @@ class Document_Download_Manager_Admin {
                                     <code>[docdownman_document_download id="<?php echo esc_attr(isset($file['id']) ? $file['id'] : sanitize_title($file['title'])); ?>"]</code>
                                 </td>
                                 <td>
+                                    <?php echo esc_html(number_format_i18n(isset($file['id'], $download_counts[$file['id']]) ? $download_counts[$file['id']] : 0)); ?>
+                                </td>
+                                <td>
                                     <button type="button" class="button remove-file">Remove</button>
                                 </td>
                             </tr>
@@ -620,6 +660,33 @@ class Document_Download_Manager_Admin {
                 </p>
                 <input type="submit" name="submit" class="button button-primary" value="Save Changes">
             </form>
+            
+            <form method="post" action="options.php">
+                <?php settings_fields('docdownman_notification_settings'); ?>
+                <h2><?php echo esc_html__('Download Alerts', 'document-download-manager'); ?></h2>
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><label for="docdownman_notify_email"><?php echo esc_html__('Notify this address on each download', 'document-download-manager'); ?></label></th>
+                        <td>
+                            <input type="email" id="docdownman_notify_email" name="docdownman_notify_email" value="<?php echo esc_attr(get_option('docdownman_notify_email', '')); ?>" class="regular-text" />
+                            <p class="description"><?php echo esc_html__('Each time someone fills in the form, this address gets an email with their name, email and the document. Leave it empty to turn alerts off.', 'document-download-manager'); ?></p>
+                        </td>
+                    </tr>
+                </table>
+                <?php submit_button(__('Save Alert Settings', 'document-download-manager')); ?>
+            </form>
+            
+            <div class="docdownman-premium-notice">
+                <h2><?php echo esc_html__('Need more from your download form?', 'document-download-manager'); ?></h2>
+                <p><?php echo esc_html__('Document Download Manager Pro adds:', 'document-download-manager'); ?></p>
+                <ul style="list-style-type: disc; padding-left: 20px;">
+                    <li><?php echo esc_html__('Mailchimp sync with a tag for each document', 'document-download-manager'); ?></li>
+                    <li><?php echo esc_html__('Emailed one-time download links that confirm the address is real', 'document-download-manager'); ?></li>
+                    <li><?php echo esc_html__('Up to 3 extra form fields, such as company or phone', 'document-download-manager'); ?></li>
+                    <li><?php echo esc_html__('CSV export, record deletion and a webhook for each new lead', 'document-download-manager'); ?></li>
+                </ul>
+                <p><a href="<?php echo esc_url(docdownman_get_upgrade_url()); ?>" class="button button-primary" target="_blank"><?php echo esc_html__('Upgrade to Pro', 'document-download-manager'); ?></a></p>
+            </div>
             
             <div class="docdownman-instructions">
                 <h2>How to Use</h2>

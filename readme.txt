@@ -4,7 +4,7 @@ Donate link: https://ko-fi.com/gunjanjaswal
 Tags: document, download, pdf, form, lead-generation
 Requires at least: 5.0
 Tested up to: 7.2
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,20 +21,25 @@ Document Download Manager is a powerful yet simple plugin that helps you manage 
 * **Lead Generation** - Collect user information before allowing downloads
 * **Shortcode Support** - Easy integration with shortcodes
 * **Responsive Design** - Works on all devices
-* **GDPR Compliant** - Clear consent for data collection
+* **Download Alerts** - Get an email each time someone downloads a document
+* **Download Counts** - The documents list shows how many times each document has been downloaded
+* **Hidden File Links** - The real file URL is not in the page source. It is only sent after the form is filled in.
 
 
 ### Pro Version Features
 
-* **Mailchimp Integration** - Seamlessly connect with Mailchimp email marketing service
-* **Automatic List Building** - Automatically add document downloaders to your email lists
-* **One-Click Sync** - Sync existing download records to your Mailchimp list with one click
-* **Button Color Customization** - Change download button colors to match your brand
-* **Custom Button Text** - Personalize button text for different documents
-* **Modal Title Customization** - Customize the popup form title text
-* **Delete Records** - Ability to delete individual download records for GDPR compliance
-* **Export CSV** - Export all download records to CSV file for analysis
-* **Premium Support** - Priority support from our team
+* **Mailchimp Integration** - Add everyone who downloads to your Mailchimp audience
+* **Document Tags** - Each subscriber is tagged with the document they downloaded
+* **One-Click Sync** - Send your existing download records to Mailchimp in one go
+* **Verified Email Delivery** - Email visitors a one-time download link that expires after 24 hours (you can change the hours), so you only collect working addresses
+* **Custom Form Fields** - Add up to 3 extra fields (text, email or phone), make them required if you like, see them in the CSV export and send them to Mailchimp merge fields
+* **Webhook on New Lead** - Send each new lead to Zapier, Make or your own app as JSON, with an optional HMAC-SHA256 signature
+* **Button Colors and Text** - Match the download and submit buttons to your brand
+* **Popup Title** - Set your own title for the download form
+* **Marketing Consent Checkbox** - An optional "I agree to receive updates" checkbox on the form, with each visitor's answer saved to their download record
+* **Delete Records** - Remove individual download records, for example when someone asks to be forgotten
+* **Export CSV** - Download all records as a CSV file
+* **Priority Support** - Your questions go to the front of the queue
 
 [Upgrade to Pro](https://checkout.freemius.com/plugin/19168/plan/31773/) | [Support on Ko-fi](https://ko-fi.com/gunjanjaswal)
 
@@ -76,11 +81,15 @@ Go to Document Downloads in your WordPress admin menu, enter the document title 
 
 = Can I customize the form fields? =
 
-The current version uses a standard form with name, email, and phone fields. Future versions will include form customization.
+The free form asks for name and email. Extra fields are part of the Pro version.
 
 = Is this plugin GDPR compliant? =
 
-Yes, the plugin includes a consent checkbox and clear information about how the data will be used.
+That depends on how you use the data. The plugin stores the name, email, document and time of each download in your own database. It only emails those details to the alert address, if you set one. The free form has no consent checkbox, so explain on the page or in your site's privacy policy how you will use the details people enter.
+
+= Can I get an email when someone downloads a document? =
+
+Yes. Enter an address in "Notify this address on each download" under Document Downloads. Leave it empty to turn alerts off. If the email fails to send, the visitor still gets the file.
 
 == Screenshots ==
 
@@ -91,6 +100,13 @@ Yes, the plugin includes a consent checkbox and clear information about how the 
 
 
 == Changelog ==
+
+= 1.4.0 =
+* New: download alerts. Enter an address under "Notify this address on each download" and you get an email with the visitor's name, email, the document and a link to Download Records. Leave it empty to keep alerts off. A failed email never stops the download.
+* New: the documents list now shows how many times each document has been downloaded. Existing records are matched to their document by file URL where that's unambiguous.
+* Security fix: the real file URL is no longer printed in the page source. The server now looks up the document by its ID, records its own title and URL, and only sends the download link after a valid form submission. Existing shortcodes and saved documents keep working.
+* Removed leftover CSV export code from the admin script. No screen in the free plugin ever showed an export button, so nothing you use goes away. CSV export is part of the Pro version, and your records are still kept and shown under Download Records.
+* Fixed: the readme and privacy section promised a consent checkbox the free form did not have. Both now describe exactly what the plugin does.
 
 = 1.3.2 =
 * Tested and confirmed compatible with WordPress 7.1.4.
@@ -140,6 +156,9 @@ Yes, the plugin includes a consent checkbox and clear information about how the 
 
 == Upgrade Notice ==
 
+= 1.4.0 =
+Security fix: file URLs are no longer exposed in the page source. Also adds download counts on the documents list and optional download alerts (off by default).
+
 = 1.3.1 =
 Adds honeypot spam protection to the download form to block automated bot submissions.
 
@@ -163,4 +182,4 @@ Initial release of Document Download Manager.
 
 == Privacy Policy ==
 
-This plugin collects user information (name, email, phone) when they request to download a document. This information is stored in your WordPress database and is not shared with any third parties. The plugin includes a consent checkbox to ensure GDPR compliance.
+When a visitor requests a document, the plugin stores their name, email address, the document title and URL, and the time of the request in your WordPress database. If you set a download alert address, those same details are emailed to that address. Nothing is sent to the plugin author or any other outside service.
