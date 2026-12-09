@@ -5,7 +5,7 @@
 ### Manage Excel & PDF downloads with a lead-capture popup form — free and open source.
 
 [![Version](https://img.shields.io/badge/version-1.3.2-2ea44f?style=for-the-badge)](https://wordpress.org/plugins/document-download-manager/)
-[![WordPress](https://img.shields.io/badge/WordPress-5.0%20–%207.1.4-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org/)
+[![WordPress](https://img.shields.io/badge/WordPress-5.0%20–%207.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%207.4-8892BF?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPLv2-orange?style=for-the-badge)](https://www.gnu.org/licenses/gpl-2.0.html)
 
