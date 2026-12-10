@@ -4,7 +4,7 @@
 
 ### Manage Excel and PDF downloads with a lead-capture popup form. Free and open source.
 
-[![Version](https://img.shields.io/badge/version-1.4.0-2ea44f?style=for-the-badge)](https://wordpress.org/plugins/document-download-manager/)
+[![Version](https://img.shields.io/badge/version-1.4.1-2ea44f?style=for-the-badge)](https://wordpress.org/plugins/document-download-manager/)
 [![WordPress](https://img.shields.io/badge/WordPress-5.0%20–%207.2-21759b?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%207.4-8892BF?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPLv2-orange?style=for-the-badge)](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -104,6 +104,9 @@ The plugin stores each visitor's name, email, the document and the time of the d
 ## Changelog
 
 The full changelog lives in [`readme.txt`](readme.txt). Recent releases:
+
+### Version 1.4.1
+- Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
 ### Version 1.4.0
 - New: download alerts. Enter an address under "Notify this address on each download" and you get an email with the visitor's name, email, the document and a link to Download Records. Leave it empty to keep alerts off. A failed email never stops the download.

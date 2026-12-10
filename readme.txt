@@ -4,7 +4,7 @@ Donate link: https://ko-fi.com/gunjanjaswal
 Tags: document, download, pdf, form, lead-generation
 Requires at least: 5.0
 Tested up to: 7.2
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -101,6 +101,9 @@ Yes. Enter an address in "Notify this address on each download" under Document D
 
 == Changelog ==
 
+= 1.4.1 =
+* Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
+
 = 1.4.0 =
 * New: download alerts. Enter an address under "Notify this address on each download" and you get an email with the visitor's name, email, the document and a link to Download Records. Leave it empty to keep alerts off. A failed email never stops the download.
 * New: the documents list now shows how many times each document has been downloaded. Existing records are matched to their document by file URL where that's unambiguous.
@@ -155,6 +158,9 @@ Yes. Enter an address in "Notify this address on each download" under Document D
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Housekeeping release with no feature changes.
 
 = 1.4.0 =
 Security fix: file URLs are no longer exposed in the page source. Also adds download counts on the documents list and optional download alerts (off by default).
