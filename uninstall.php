@@ -49,7 +49,7 @@ if ($docdownman_table_exists) {
     } else {
         // Fallback for older WordPress versions
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.NoCaching -- Necessary for plugin uninstall and we're invalidating cache after
-        $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %s", $docdownman_table_name));
+        $wpdb->query("DROP TABLE IF EXISTS `" . esc_sql($docdownman_table_name) . "`");
     }
     
     // Clear any cached data related to this table
