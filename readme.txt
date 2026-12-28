@@ -4,7 +4,7 @@ Donate link: https://ko-fi.com/gunjanjaswal
 Tags: document, download, pdf, form, lead-generation
 Requires at least: 5.0
 Tested up to: 7.2
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -101,6 +101,9 @@ Yes. Enter an address in "Notify this address on each download" under Document D
 
 == Changelog ==
 
+= 1.4.2 =
+* Fix: deleting the plugin now removes its downloads table. The old query failed, so the table was left behind.
+
 = 1.4.1 =
 * Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
@@ -158,6 +161,9 @@ Yes. Enter an address in "Notify this address on each download" under Document D
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.2 =
+Deleting the plugin now removes its downloads table.
 
 = 1.4.1 =
 Housekeeping release with no feature changes.
